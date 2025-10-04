@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useRoute, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,7 +14,7 @@ import { es } from "date-fns/locale";
 import { useToast } from "@/hooks/use-toast";
 
 //todo: remove mock functionality
-const mockExpediente = {
+const initialExpediente = {
   id: "2024-001",
   propietario: "María González Pérez",
   direccion: "Av. 27 de Febrero #123, Santo Domingo Este",
@@ -25,6 +26,22 @@ const mockExpediente = {
   cedula: "001-1234567-8",
   telefono: "(809) 555-1234",
   email: "maria.gonzalez@email.com",
+};
+
+// Mapeo de status a departamento
+const statusToDepartamento: Record<string, string> = {
+  avaluos: "Avalúos",
+  juridico: "Jurídico",
+  control_interno: "Control Interno",
+  revision_analisis: "Revisión y Análisis",
+  administrativo: "Administrativo",
+  despacho_ministro: "Despacho Ministro",
+  financiero: "Financiero",
+  contraloria: "Contraloría",
+  uai: "UAI",
+  tesoreria: "Tesorería",
+  pagos: "Pagos",
+  completado: "Completado",
 };
 
 const mockTimeline = [
@@ -60,9 +77,17 @@ export default function ExpedienteDetail() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const expedienteId = params?.id || "2024-001";
+  
+  // Estado para el expediente actual
+  const [expediente, setExpediente] = useState(initialExpediente);
+  const [timelineItems, setTimelineItems] = useState(mockTimeline);
 
   const handleExpedienteActualizado = (expedienteActualizado: any) => {
     console.log("Expediente actualizado:", expedienteActualizado);
+    setExpediente(prev => ({
+      ...prev,
+      ...expedienteActualizado,
+    }));
     toast({
       title: "Cambios Guardados",
       description: "El expediente ha sido actualizado correctamente.",
@@ -71,9 +96,32 @@ export default function ExpedienteDetail() {
 
   const handleEtapaAvanzada = (newStatus: string, observaciones: string) => {
     console.log("Etapa avanzada a:", newStatus, "Observaciones:", observaciones);
+    
+    // Actualizar el expediente con el nuevo status y departamento
+    const nuevoDepartamento = statusToDepartamento[newStatus] || newStatus;
+    setExpediente(prev => ({
+      ...prev,
+      status: newStatus,
+      departamento: nuevoDepartamento,
+      diasEnEtapa: 0, // Reiniciar días en etapa
+    }));
+
+    // Agregar nuevo item al timeline
+    const nuevoItem = {
+      id: `timeline-${Date.now()}`,
+      departamento: `Departamento ${nuevoDepartamento}`,
+      accion: observaciones || `Expediente avanzado a ${nuevoDepartamento}`,
+      fecha: new Date(),
+      responsable: "Juan Díaz",
+      status: "completado" as const,
+      documentos: [],
+    };
+
+    setTimelineItems(prev => [nuevoItem, ...prev]);
+    
     toast({
       title: "Etapa Avanzada",
-      description: `El expediente ha sido movido a ${newStatus}.`,
+      description: `El expediente ha sido movido a ${nuevoDepartamento}.`,
     });
   };
 
@@ -91,25 +139,25 @@ export default function ExpedienteDetail() {
         <div className="flex-1">
           <div className="flex items-center gap-3 flex-wrap">
             <h1 className="text-2xl font-semibold">Expediente #{expedienteId}</h1>
-            <StatusBadge status={mockExpediente.status as any} />
+            <StatusBadge status={expediente.status as any} />
           </div>
-          <p className="text-muted-foreground mt-1">{mockExpediente.propietario}</p>
+          <p className="text-muted-foreground mt-1">{expediente.propietario}</p>
         </div>
         <div className="flex gap-2">
           <EditarExpedienteDialog
             expediente={{
-              id: mockExpediente.id,
-              propietario: mockExpediente.propietario,
-              cedula: mockExpediente.cedula,
-              telefono: mockExpediente.telefono,
-              email: mockExpediente.email,
-              direccion: mockExpediente.direccion,
+              id: expediente.id,
+              propietario: expediente.propietario,
+              cedula: expediente.cedula,
+              telefono: expediente.telefono,
+              email: expediente.email,
+              direccion: expediente.direccion,
             }}
             onExpedienteActualizado={handleExpedienteActualizado}
           />
           <AvanzarEtapaDialog
             expedienteId={expedienteId}
-            currentStatus={mockExpediente.status as any}
+            currentStatus={expediente.status as any}
             onEtapaAvanzada={handleEtapaAvanzada}
           />
         </div>
@@ -124,7 +172,7 @@ export default function ExpedienteDetail() {
             <FileText className="h-4 w-4 text-chart-1" />
           </CardHeader>
           <CardContent>
-            <div className="text-xl font-semibold">{mockExpediente.departamento}</div>
+            <div className="text-xl font-semibold">{expediente.departamento}</div>
           </CardContent>
         </Card>
 
@@ -136,7 +184,7 @@ export default function ExpedienteDetail() {
             <Calendar className="h-4 w-4 text-chart-3" />
           </CardHeader>
           <CardContent>
-            <div className="text-xl font-semibold">{mockExpediente.diasEnEtapa} días</div>
+            <div className="text-xl font-semibold">{expediente.diasEnEtapa} días</div>
           </CardContent>
         </Card>
 
@@ -149,7 +197,7 @@ export default function ExpedienteDetail() {
           </CardHeader>
           <CardContent>
             <div className="text-xl font-semibold text-primary">
-              {mockExpediente.valorAvaluo}
+              {expediente.valorAvaluo}
             </div>
           </CardContent>
         </Card>
@@ -187,19 +235,19 @@ export default function ExpedienteDetail() {
             <CardContent className="grid gap-4 md:grid-cols-2">
               <div>
                 <label className="text-sm font-medium text-muted-foreground">Nombre Completo</label>
-                <p className="text-base mt-1">{mockExpediente.propietario}</p>
+                <p className="text-base mt-1">{expediente.propietario}</p>
               </div>
               <div>
                 <label className="text-sm font-medium text-muted-foreground">Cédula</label>
-                <p className="text-base mt-1">{mockExpediente.cedula}</p>
+                <p className="text-base mt-1">{expediente.cedula}</p>
               </div>
               <div>
                 <label className="text-sm font-medium text-muted-foreground">Teléfono</label>
-                <p className="text-base mt-1">{mockExpediente.telefono}</p>
+                <p className="text-base mt-1">{expediente.telefono}</p>
               </div>
               <div>
                 <label className="text-sm font-medium text-muted-foreground">Email</label>
-                <p className="text-base mt-1">{mockExpediente.email}</p>
+                <p className="text-base mt-1">{expediente.email}</p>
               </div>
             </CardContent>
           </Card>
@@ -213,20 +261,20 @@ export default function ExpedienteDetail() {
                 <label className="text-sm font-medium text-muted-foreground">Dirección</label>
                 <div className="flex items-start gap-2 mt-1">
                   <MapPin className="h-5 w-5 text-muted-foreground mt-0.5" />
-                  <p className="text-base">{mockExpediente.direccion}</p>
+                  <p className="text-base">{expediente.direccion}</p>
                 </div>
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Fecha de Creación</label>
                   <p className="text-base mt-1">
-                    {format(mockExpediente.fechaCreacion, "dd 'de' MMMM 'de' yyyy", { locale: es })}
+                    {format(expediente.fechaCreacion, "dd 'de' MMMM 'de' yyyy", { locale: es })}
                   </p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Valor Avalúo</label>
                   <p className="text-base font-semibold text-primary mt-1">
-                    {mockExpediente.valorAvaluo}
+                    {expediente.valorAvaluo}
                   </p>
                 </div>
               </div>
@@ -251,7 +299,7 @@ export default function ExpedienteDetail() {
               <CardTitle>Historial del Expediente</CardTitle>
             </CardHeader>
             <CardContent>
-              <ExpedienteTimeline items={mockTimeline} />
+              <ExpedienteTimeline items={timelineItems} />
             </CardContent>
           </Card>
         </TabsContent>
@@ -273,7 +321,7 @@ export default function ExpedienteDetail() {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Valor Total</label>
-                  <p className="text-lg font-semibold text-primary mt-1">{mockExpediente.valorAvaluo}</p>
+                  <p className="text-lg font-semibold text-primary mt-1">{expediente.valorAvaluo}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Estado Avalúo</label>
@@ -293,7 +341,7 @@ export default function ExpedienteDetail() {
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Monto Aprobado</label>
-                  <p className="text-lg font-semibold mt-1">{mockExpediente.valorAvaluo}</p>
+                  <p className="text-lg font-semibold mt-1">{expediente.valorAvaluo}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Estado de Pago</label>
