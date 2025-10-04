@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AppSidebar } from "@/components/AppSidebar";
 import Dashboard from "@/pages/Dashboard";
+import Expedientes from "@/pages/Expedientes";
 import ExpedienteDetail from "@/pages/ExpedienteDetail";
 import Reportes from "@/pages/Reportes";
 import Configuracion from "@/pages/Configuracion";
@@ -17,7 +18,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
-      <Route path="/expedientes" component={Dashboard} />
+      <Route path="/expedientes" component={Expedientes} />
       <Route path="/expedientes/:id" component={ExpedienteDetail} />
       <Route path="/reportes" component={Reportes} />
       <Route path="/configuracion" component={Configuracion} />

@@ -3,9 +3,10 @@ import { DashboardStats } from "@/components/DashboardStats";
 import { ExpedienteFilters } from "@/components/ExpedienteFilters";
 import { ExpedienteCard } from "@/components/ExpedienteCard";
 import { ExpedienteTable } from "@/components/ExpedienteTable";
+import { NuevoExpedienteDialog } from "@/components/NuevoExpedienteDialog";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { LayoutGrid, Table, Plus } from "lucide-react";
+import { LayoutGrid, Table, ArrowRight } from "lucide-react";
 import { useLocation } from "wouter";
 
 //todo: remove mock functionality
@@ -119,10 +120,19 @@ export default function Dashboard() {
             Gestión de Expedientes de Expropiación
           </p>
         </div>
-        <Button data-testid="button-create-expediente">
-          <Plus className="h-4 w-4 mr-2" />
-          Nuevo Expediente
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={() => setLocation("/expedientes")}
+            data-testid="button-view-all"
+          >
+            Ver Todos
+            <ArrowRight className="h-4 w-4 ml-2" />
+          </Button>
+          <NuevoExpedienteDialog
+            onExpedienteCreado={(exp) => console.log("Creado:", exp)}
+          />
+        </div>
       </div>
 
       <DashboardStats stats={stats} />
