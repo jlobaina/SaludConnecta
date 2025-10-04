@@ -5,9 +5,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ExpedienteTimeline } from "@/components/ExpedienteTimeline";
 import { DocumentUpload } from "@/components/DocumentUpload";
+import { EditarExpedienteDialog } from "@/components/EditarExpedienteDialog";
+import { AvanzarEtapaDialog } from "@/components/AvanzarEtapaDialog";
 import { ArrowLeft, MapPin, User, Calendar, DollarSign, FileText, History, Upload, Scale, Wallet } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import { useToast } from "@/hooks/use-toast";
 
 //todo: remove mock functionality
 const mockExpediente = {
@@ -55,7 +58,24 @@ const mockTimeline = [
 export default function ExpedienteDetail() {
   const [, params] = useRoute("/expedientes/:id");
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
   const expedienteId = params?.id || "2024-001";
+
+  const handleExpedienteActualizado = (expedienteActualizado: any) => {
+    console.log("Expediente actualizado:", expedienteActualizado);
+    toast({
+      title: "Cambios Guardados",
+      description: "El expediente ha sido actualizado correctamente.",
+    });
+  };
+
+  const handleEtapaAvanzada = (newStatus: string, observaciones: string) => {
+    console.log("Etapa avanzada a:", newStatus, "Observaciones:", observaciones);
+    toast({
+      title: "Etapa Avanzada",
+      description: `El expediente ha sido movido a ${newStatus}.`,
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -76,8 +96,22 @@ export default function ExpedienteDetail() {
           <p className="text-muted-foreground mt-1">{mockExpediente.propietario}</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" data-testid="button-edit">Editar</Button>
-          <Button data-testid="button-advance">Avanzar Etapa</Button>
+          <EditarExpedienteDialog
+            expediente={{
+              id: mockExpediente.id,
+              propietario: mockExpediente.propietario,
+              cedula: mockExpediente.cedula,
+              telefono: mockExpediente.telefono,
+              email: mockExpediente.email,
+              direccion: mockExpediente.direccion,
+            }}
+            onExpedienteActualizado={handleExpedienteActualizado}
+          />
+          <AvanzarEtapaDialog
+            expedienteId={expedienteId}
+            currentStatus={mockExpediente.status as any}
+            onEtapaAvanzada={handleEtapaAvanzada}
+          />
         </div>
       </div>
 
